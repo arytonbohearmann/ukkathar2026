@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notepad - program_rapor.c</title>
+    <style>
+        body {
+            background-color: #e5e5e5;
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+        }
+        .window {
+            background: white;
+            width: 95%;
+            max-width: 1000px;
+            border: 1px solid #999;
+            box-shadow: 4px 4px 10px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+        }
+        .title-bar {
+            background: #ffffff;
+            padding: 4px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .menu-bar {
+            padding: 2px 10px;
+            font-size: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            background: #fff;
+        }
+        .menu-bar span {
+            margin-right: 15px;
+            color: #000;
+        }
+        .content-area {
+            padding: 10px;
+            overflow-x: auto;
+            background: white;
+            min-height: 500px;
+        }
+        pre {
+            margin: 0;
+            font-family: 'Consolas', 'Lucida Console', Monaco, monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #000;
+            tab-size: 4;
+        }
+        /* Responsif untuk HP */
+        @media (max-width: 600px) {
+            pre { font-size: 12px; }
+            body { padding: 5px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="window">
+        <div class="title-bar">
+            <span>program_rapor_smkn1.c - Notepad</span>
+            <div style="color: #666;">✕</div>
+        </div>
+        <div class="menu-bar">
+            <span>File</span><span>Edit</span><span>Format</span><span>View</span><span>Help</span>
+        </div>
+        <div class="content-area">
+<pre>
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct {
+    char napel[30];
+    int kkm;
+    int nilai;
+    char status[30];
+} Nilai;
+
+typedef struct {
+    char nama[30];
+    char nisn[10];
+    char kelas[15];
+    char sekolah[30];
+} Siswa;
+
+Siswa siswa;
+
+Nilai nilai[5] = {
+    {"Pemrograman Web", 76, 0},
+    {"Pemrograman Mobile", 76, 0},
+    {"Basis Data", 76, 0},
+    {"PBO", 76, 0},
+    {"Kewirausahaan", 79, 0}
+};
+
+char pilihan;
+float rata;
+char fname[30];
+char predikat;
+float total;
+
+void tampilmenu() {
+    printf("================================================\n");
+    printf("      DAFTAR MATA PELAJARAN DAN KKM\n");
+    printf("================================================\n");
+    printf("No.  Mata Pelajaran          KKM\n");
+    printf("------------------------------------------------\n");
+    for (int i = 0; i < 5; i++) {
+        printf("%-4d %-23s %-10d \n", i + 1, nilai[i].napel, nilai[i].kkm);
+    }
+    printf("================================================\n");
+}
+
+void inputsiswa() {
+    printf("\n=== INPUT IDENTITAS SISWA ===\n");
+    printf("Nama Siswa     : ");
+    scanf(" %[^\n]", siswa.nama);
+    printf("NISN           : ");
+    scanf(" %[^\n]", siswa.nisn);
+    printf("Kelas          : ");
+    scanf(" %[^\n]", siswa.kelas);
+    printf("Nama Sekolah   : ");
+    scanf(" %[^\n]", siswa.sekolah);
+}
+
+void inputnilai() {
+    total = 0;
+    printf("\n=== INPUT NILAI MATA PELAJARAN ===\n");
+    for (int i = 0; i < 5; i++) {
+        printf("Nilai %-23s :", nilai[i].napel);
+        scanf(" %d", &nilai[i].nilai);
+        total += nilai[i].nilai;
+
+        if (nilai[i].nilai >= nilai[i].kkm) {
+            strcpy(nilai[i].status, "LULUS");
+        } else {
+            strcpy(nilai[i].status, "TIDAK LULUS");
+        }
+    }
+
+    rata = total / 5.0;
+
+    if (rata >= 86) {
+        predikat = 'A';
+    } else if (rata >= 80) {
+        predikat = 'B';
+    } else if (rata >= 76) {
+        predikat = 'C';
+    } else {
+        predikat = 'D';
+    }
+}
+
+void hasilrapor() {
+    printf("\n\n=======================================================\n");
+    printf("               RAPOR SMK NEGERI 1 DENPASAR               \n");
+    printf("=======================================================\n");
+    printf("Nama Siswa     : %s\n", siswa.nama);
+    printf("NISN           : %s\n", siswa.nisn);
+    printf("Kelas          : %s\n", siswa.kelas);
+    printf("Nama Sekolah   : %s\n", siswa.sekolah);
+    printf("=======================================================\n");
+    printf("No.  Mata Pelajaran          KKM  NILAI   STATUS\n");
+    printf("-------------------------------------------------------\n");
+    for (int i = 0; i < 5; i++) {
+        printf("%-4d %-23s %-5d %-5d %s\n", i + 1, nilai[i].napel, nilai[i].kkm, nilai[i].nilai, nilai[i].status);
+    }
+    printf("=======================================================\n");
+    printf("Rata-rata Nilai : %0.2f\n", rata);
+    printf("Predikat         : %c\n", predikat);
+    printf("=======================================================\n");
+}
+
+void cetakrapor() {
+    FILE *fp;
+    sprintf(fname, "Rapor_%s.txt", siswa.nisn);
+    fp = fopen(fname, "w");
+    fprintf(fp, "=======================================================\n");
+    fprintf(fp, "               RAPOR SMK NEGERI 1 DENPASAR               \n");
+    fprintf(fp, "=======================================================\n");
+    fprintf(fp, "Nama Siswa     : %s\n", siswa.nama);
+    fprintf(fp, "NISN           : %s\n", siswa.nisn);
+    fprintf(fp, "Kelas          : %s\n", siswa.kelas);
+    fprintf(fp, "Nama Sekolah   : %s\n", siswa.sekolah);
+    fprintf(fp, "=======================================================\n");
+    fprintf(fp, "No.  Mata Pelajaran          KKM  NILAI   STATUS\n");
+    fprintf(fp, "-------------------------------------------------------\n");
+    for (int i = 0; i < 5; i++) {
+        fprintf(fp, "%-4d %-23s %-5d %-5d %s\n", i + 1, nilai[i].napel, nilai[i].kkm, nilai[i].nilai, nilai[i].status);
+    }
+    fprintf(fp, "=======================================================\n");
+    fprintf(fp, "Rata-rata Nilai : %0.2f\n", rata);
+    fprintf(fp, "Predikat         : %c\n", predikat);
+    fprintf(fp, "=======================================================\n");
+    fclose(fp);
+}
+
+int main() {
+    tampilmenu();
+    inputsiswa();
+
+    do {
+        inputnilai();
+        hasilrapor();
+
+        while (1) {
+            printf("\nApakah data sudah benar?\n");
+            printf("Tekan Y untuk cetak rapor\n");
+            printf("Tekan N untuk input ulang nilai\n");
+            printf("Pilihan Anda: ");
+            scanf(" %c", &pilihan);
+
+            if (pilihan == 'Y' || pilihan == 'y') {
+                cetakrapor();
+                printf("Berhasil! File: %s\n", fname);
+                return 0;
+            }
+
+            if (pilihan == 'N' || pilihan == 'n') {
+                printf("=== INPUT ULANG NILAI ===\n");
+                break;
+            }
+
+            printf("Salah input! (Y/N).\n");
+            while (getchar() != '\n');
+        }
+
+    } while (pilihan == 'N' || pilihan == 'n');
+
+    return 0;
+}
+</pre>
+        </div>
+    </div>
+
+</body>
+</html>
